@@ -1,0 +1,548 @@
+---
+/**
+ * Navbar.astro — Site-wide responsive navigation
+ *
+ * Desktop (≥ 1024 px):
+ *   • Brand name / logo (left)
+ *   • "About" and "Gallery" links (centre)
+ *   • "Projects" button that opens a dropdown mega-menu listing all projects (centre)
+ *   • "Email me" CTA button (right)
+ *
+ * Mobile (< 1024 px):
+ *   • Brand name (left) + hamburger button (right)
+ *   • Full-screen overlay modal with all navigation links
+ *   • Projects section with an accordion panel listing all projects
+ *
+ * Interactivity (in the <script> block at the bottom):
+ *   • Mobile menu open/close with scroll lock
+ *   • Desktop Projects dropdown toggle
+ *   • Escape key closes whatever is open
+ *   • Resize closes mobile menu when crossing the lg breakpoint
+ *   • AbortController cleans up listeners before each Astro page transition
+ */
+import '../styles/global.css';
+import { projects } from "../data/projects";
+
+/* Detect the current page path to highlight the active link */
+const pathname = Astro.url.pathname;
+
+/* true when the user is on the homepage — <h1> is used instead of <a>
+   for the brand name so we don't create a link to the current page */
+const isHome = pathname === '/';
+
+/* true when the user is on any /projects/* route — used to bold the
+   "Projects" button and auto-expand the mobile accordion */
+const isProjectRoute = pathname.startsWith('/projects');
+
+/* Main nav links rendered both in the desktop bar and the mobile overlay.
+   The Projects dropdown is handled separately as a custom widget. */
+const navLinks = [
+  { name: 'About',   href: '/about' },
+  { name: 'Gallery', href: '/gallery' },
+];
+---
+
+<!-- ── Desktop header ──────────────────────────────────────────────────────── -->
+<!-- data-site-header used by the JS below to scope desktop element queries -->
+<header data-site-header class="sticky top-0 z-30 border-b border-black/10 bg-white text-black">
+
+  <!-- Three-column grid: [brand] [nav] [cta]
+       auto on the first column lets the brand width be content-based;
+       1fr in the centre pushes nav to the middle. -->
+  <div class="relative mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
+
+    <!-- ── Brand / Logo ──────────────────────────────────────────────────── -->
+    <div class="min-w-0">
+      {isHome ? (
+        <!-- On the homepage the brand is a plain <h1> (already the current page) -->
+        <h1 class="truncate whitespace-nowrap text-lg font-semibold tracking-tight sm:text-xl">
+          Pablo del Rincón
+        </h1>
+      ) : (
+        <!-- On all other pages it's a link back to home -->
+        <a
+          href="/"
+          class="truncate whitespace-nowrap text-lg font-semibold tracking-tight sm:text-xl"
+        >
+          Pablo del Rincón
+        </a>
+      )}
+    </div>
+
+    <!-- ── Desktop navigation (hidden below lg) ───────────────────────────── -->
+    <nav class="hidden justify-center lg:flex" aria-label="Main navigation">
+      <ul class="flex items-center gap-2 text-sm">
+
+        <!-- About link -->
+        {navLinks.slice(0, 1).map((link) => {
+          const isActive = pathname === link.href;
+          return (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  /* Base: pill-shaped link with hover background */
+                  'rounded-full px-4 py-2 font-medium transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                  /* Active: heavier font weight for the current page */
+                  isActive && 'font-semibold',
+                ]}
+              >
+                {link.name}
+              </a>
+            </li>
+          );
+        })}
+
+        <!-- ── Projects dropdown (desktop) ──────────────────────────────── -->
+        <!-- data-desktop-projects scopes the click-outside listener -->
+        <li data-desktop-projects>
+
+          <!-- Toggle button — aria-expanded is managed by JS -->
+          <button
+            type="button"
+            data-desktop-projects-toggle
+            aria-expanded="false"
+            aria-controls="desktop-projects-menu"
+            class:list={[
+              'inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-medium transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+              /* Bold when on any /projects/* page */
+              isProjectRoute && 'font-semibold',
+            ]}
+          >
+            <span>Projects</span>
+            <!-- Downward chevron — aria-hidden because the button text is descriptive -->
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <!-- Dropdown panel — `hidden` attribute toggled by JS
+               Positioned absolutely below the button via top-full + mt-4 -->
+          <div
+            id="desktop-projects-menu"
+            data-desktop-projects-menu
+            hidden
+            class="absolute left-1/2 top-full z-40 -mt-px w-[min(72rem,92vw)] -translate-x-1/2 rounded-3xl border border-black/10 bg-white p-6 font-normal shadow-[0_20px_60px_rgba(0,0,0,0.08)]"
+          >
+            <!-- Section label inside the dropdown -->
+            <p class="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-black/50">
+              Projects
+            </p>
+
+            <!-- Responsive grid: 2 cols by default, 3 cols on xl screens -->
+            <ul class="grid grid-cols-2 gap-3 xl:grid-cols-3">
+              {projects.map((project) => (
+                <li>
+                  <a
+                    href={`/projects/${project.slug}`}
+                    aria-current={pathname === `/projects/${project.slug}` ? 'page' : undefined}
+                    class:list={[
+                      /* Base: outlined card link */
+                      'block rounded-2xl border px-4 py-3 text-sm font-normal transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                      /* Active: inverted (black bg, white text) for the current project */
+                      pathname === `/projects/${project.slug}`
+                        ? 'border-black bg-black text-white font-medium'
+                        : 'border-black/10 hover:border-black hover:bg-black/5',
+                    ]}
+                  >
+                    {project.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+
+        <!-- Gallery link -->
+        {navLinks.slice(1).map((link) => {
+          const isActive = pathname === link.href;
+          return (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'rounded-full px-4 py-2 font-medium transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                  isActive && 'font-semibold',
+                ]}
+              >
+                {link.name}
+              </a>
+            </li>
+          );
+        })}
+
+      </ul>
+    </nav>
+
+    <!-- ── "Email me" CTA — desktop only (hidden below lg) ──────────────── -->
+    <!-- Opens Gmail compose in a new tab instead of the OS mail client -->
+    <a
+      href="https://mail.google.com/mail/?view=cm&to=pabloringab@gmail.com"
+      target="_blank"
+      rel="noreferrer"
+      class="hidden items-center justify-self-end gap-3 rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black lg:inline-flex"
+    >
+      <!-- Envelope icon — aria-hidden; the "Email me" text label is sufficient -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20" class="size-4 text-white">
+        <path d="M0 0h20v20H0z" fill="none" />
+        <path fill="currentColor" d="m1.574 5.286l7.5 4.029c.252.135.578.199.906.199s.654-.064.906-.199l7.5-4.029c.489-.263.951-1.286.054-1.286H1.521c-.897 0-.435 1.023.053 1.286m17.039 2.203l-7.727 4.027c-.34.178-.578.199-.906.199s-.566-.021-.906-.199s-7.133-3.739-7.688-4.028C.996 7.284 1 7.523 1 7.707V15c0 .42.566 1 1 1h16c.434 0 1-.58 1-1V7.708c0-.184.004-.423-.387-.219" />
+      </svg>
+      <span>Email me</span>
+    </a>
+
+    <!-- ── Hamburger button — mobile only (hidden at lg) ─────────────────── -->
+    <button
+      type="button"
+      data-menu-open
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      class="inline-flex cursor-pointer items-center justify-center justify-self-end -mr-2 rounded-full border border-black/15 p-3 transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black lg:hidden"
+    >
+      <!-- sr-only text announces the button purpose to screen readers -->
+      <span class="sr-only">Open menu</span>
+      <!-- Three-line hamburger icon -->
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5">
+        <path stroke-linecap="round" d="M4 7h16" />
+        <path stroke-linecap="round" d="M4 12h16" />
+        <path stroke-linecap="round" d="M4 17h16" />
+      </svg>
+    </button>
+
+  </div>
+</header>
+
+<!-- ── Mobile menu overlay ────────────────────────────────────────────────────
+     Full-screen fixed panel hidden below the lg breakpoint.
+     role="dialog" + aria-modal="true" trap focus semantically for screen readers. -->
+<div
+  id="mobile-menu"
+  data-mobile-menu
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="mobile-menu-title"
+  hidden
+  class="fixed inset-0 z-50 bg-white text-black lg:hidden"
+>
+  <!-- Flex column fills the full screen: top bar / scrollable content / bottom CTA -->
+  <div class="flex h-full flex-col">
+
+    <!-- ── Mobile menu header ──────────────────────────────────────────────
+         Brand name (used as the dialog title) and a close button -->
+    <div class="flex items-center justify-between border-b border-black/10 px-4 py-4 sm:px-6">
+      <!-- id referenced by aria-labelledby above — names the dialog for screen readers -->
+      <h2 id="mobile-menu-title" class="text-lg font-semibold tracking-tight">
+        Pablo del Rincón
+      </h2>
+
+      <!-- Close button — returns focus to the element that opened the menu -->
+      <button
+        type="button"
+        data-menu-close
+        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-4 py-2 text-sm font-medium transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+      >
+        <span>Close</span>
+        <!-- × icon -->
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4">
+          <path stroke-linecap="round" d="M6 6l12 12" />
+          <path stroke-linecap="round" d="M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- ── Mobile menu body — scrollable to handle many projects ──────────── -->
+    <div class="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+      <nav aria-label="Mobile navigation">
+        <ul class="flex flex-col gap-3">
+
+          <!-- About link -->
+          {navLinks.slice(0, 1).map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  data-menu-link
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    /* Large tap target — 48px+ height via py-4 */
+                    'block rounded-3xl px-5 py-4 text-lg font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                    /* Active page: inverted colours */
+                    isActive ? 'bg-black text-white' : 'border border-black/10 hover:bg-black/5',
+                  ]}
+                >
+                  {link.name}
+                </a>
+              </li>
+            );
+          })}
+
+          <!-- ── Projects accordion (mobile) ──────────────────────────────── -->
+          <li class="rounded-3xl border border-black/10 px-5 py-4">
+
+            <!-- Toggle button — opens/closes the project list panel below -->
+            <button
+              type="button"
+              data-mobile-projects-toggle
+              aria-expanded={isProjectRoute ? 'true' : 'false'}
+              aria-controls="mobile-projects-panel"
+              class="flex w-full cursor-pointer items-center justify-between rounded-2xl text-left text-lg font-medium transition hover:bg-black/5 active:bg-black/5"
+            >
+              <!-- Bold label when on a project page (accordion is pre-opened) -->
+              <span class={isProjectRoute ? 'font-semibold' : ''}>Projects</span>
+              <!-- Chevron icon — visual indicator of accordion state -->
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            <!-- Panel — pre-opened when the user is already on a project route -->
+            <div
+              id="mobile-projects-panel"
+              data-mobile-projects-panel
+              hidden={!isProjectRoute}
+              class="mt-4 border-t border-black/10 pt-4"
+            >
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-black/50">
+                Select a Project
+              </p>
+
+              <!-- Single column on mobile, two columns on sm+ -->
+              <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {projects.map((project) => (
+                  <li>
+                    <a
+                      href={`/projects/${project.slug}`}
+                      data-menu-link
+                      aria-current={pathname === `/projects/${project.slug}` ? 'page' : undefined}
+                      class:list={[
+                        'block rounded-2xl border px-4 py-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                        pathname === `/projects/${project.slug}`
+                          ? 'border-black bg-black text-white'
+                          : 'border-black/10 hover:border-black hover:bg-black/5',
+                      ]}
+                    >
+                      {project.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+
+          <!-- Gallery link -->
+          {navLinks.slice(1).map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  data-menu-link
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'block rounded-3xl px-5 py-4 text-lg font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                    isActive ? 'bg-black text-white' : 'border border-black/10 hover:bg-black/5',
+                  ]}
+                >
+                  {link.name}
+                </a>
+              </li>
+            );
+          })}
+
+        </ul>
+      </nav>
+    </div>
+
+    <!-- ── Mobile "Email me" CTA — pinned at the bottom of the overlay ──── -->
+    <div class="border-t border-black/10 px-4 py-4 sm:px-6">
+      <a
+        href="https://mail.google.com/mail/?view=cm&to=pabloringab@gmail.com"
+        target="_blank"
+        rel="noreferrer"
+        data-menu-link
+        class="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-black px-5 py-4 text-lg font-semibold text-white transition hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20" class="size-4 text-white">
+          <path d="M0 0h20v20H0z" fill="none" />
+          <path fill="currentColor" d="m1.574 5.286l7.5 4.029c.252.135.578.199.906.199s.654-.064.906-.199l7.5-4.029c.489-.263.951-1.286.054-1.286H1.521c-.897 0-.435 1.023.053 1.286m17.039 2.203l-7.727 4.027c-.34.178-.578.199-.906.199s-.566-.021-.906-.199s-7.133-3.739-7.688-4.028C.996 7.284 1 7.523 1 7.707V15c0 .42.566 1 1 1h16c.434 0 1-.58 1-1V7.708c0-.184.004-.423-.387-.219" />
+        </svg>
+        <span>Email me</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /**
+   * Navbar interactivity
+   *
+   * Uses an AbortController pattern so all event listeners registered in one
+   * call to initNavbar() are removed before the next call. This is necessary
+   * because Astro's ClientRouter reuses the DOM across page navigations —
+   * without cleanup the same listener would be registered multiple times.
+   */
+  let navbarController: AbortController | null = null;
+
+  const initNavbar = (): void => {
+    // Remove listeners from any previous page view before re-initialising
+    navbarController?.abort();
+    navbarController = new AbortController();
+    const { signal } = navbarController;
+
+    // Scope desktop queries to the <header> so they don't accidentally match
+    // elements inside the mobile overlay that share similar data attributes
+    const root = document.querySelector<HTMLElement>('[data-site-header]');
+    if (!root) return;
+
+    // References to <html> and <body> — both need overflow-hidden for a reliable
+    // scroll lock across browsers (some scroll on <html>, others on <body>)
+    const html = document.documentElement;
+    const body = document.body;
+
+    // Desktop elements (queried within the header scope)
+    const openButton            = root.querySelector<HTMLButtonElement>('[data-menu-open]');
+    const desktopProjectsWrapper = root.querySelector<HTMLElement>('[data-desktop-projects]');
+    const desktopProjectsToggle  = root.querySelector<HTMLButtonElement>('[data-desktop-projects-toggle]');
+    const desktopProjectsMenu    = root.querySelector<HTMLElement>('[data-desktop-projects-menu]');
+
+    // Mobile elements (queried from the document — they live outside the header)
+    const mobileMenu            = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    const closeButton           = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+    const mobileLinks           = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-menu-link]'));
+    const mobileProjectsToggle  = document.querySelector<HTMLButtonElement>('[data-mobile-projects-toggle]');
+    const mobileProjectsPanel   = document.querySelector<HTMLElement>('[data-mobile-projects-panel]');
+
+    // Track the element that had focus before the mobile menu opened so we can
+    // restore it when the menu closes (keyboard accessibility requirement)
+    let lastFocusedElement: HTMLElement | null = null;
+
+    /** Prevent or restore body/html scrolling when the mobile menu is open */
+    const setScrollLock = (locked: boolean): void => {
+      html.classList.toggle('overflow-hidden', locked);
+      body.classList.toggle('overflow-hidden', locked);
+    };
+
+    /** Show the mobile full-screen overlay and lock page scrolling */
+    const openMobileMenu = (): void => {
+      if (!mobileMenu || !openButton) return;
+      // Remember focused element so we can return to it after closing
+      lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      mobileMenu.hidden = false;
+      openButton.setAttribute('aria-expanded', 'true');
+      setScrollLock(true);
+    };
+
+    /** Hide the mobile overlay, unlock scrolling, and restore keyboard focus */
+    const closeMobileMenu = (): void => {
+      if (!mobileMenu || !openButton) return;
+      mobileMenu.hidden = true;
+      openButton.setAttribute('aria-expanded', 'false');
+      setScrollLock(false);
+      lastFocusedElement?.focus();
+    };
+
+    /** Reveal the desktop Projects dropdown panel */
+    const openDesktopProjects = (): void => {
+      if (!desktopProjectsMenu || !desktopProjectsToggle) return;
+      desktopProjectsMenu.hidden = false;
+      desktopProjectsToggle.setAttribute('aria-expanded', 'true');
+    };
+
+    /** Hide the desktop Projects dropdown panel */
+    const closeDesktopProjects = (): void => {
+      if (!desktopProjectsMenu || !desktopProjectsToggle) return;
+      desktopProjectsMenu.hidden = true;
+      desktopProjectsToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    /** Toggle the desktop dropdown open/closed on each button click */
+    const toggleDesktopProjects = (): void => {
+      if (!desktopProjectsMenu) return;
+      desktopProjectsMenu.hidden ? openDesktopProjects() : closeDesktopProjects();
+    };
+
+    /** Toggle the mobile Projects accordion panel */
+    const toggleMobileProjects = (): void => {
+      if (!mobileProjectsPanel || !mobileProjectsToggle) return;
+      const isExpanded = mobileProjectsToggle.getAttribute('aria-expanded') === 'true';
+      mobileProjectsToggle.setAttribute('aria-expanded', String(!isExpanded));
+      mobileProjectsPanel.hidden = isExpanded;
+    };
+
+    // ── Initial state ──────────────────────────────────────────────────────
+    // Reset to closed on every page navigation to prevent stale open states
+    closeDesktopProjects();
+    if (mobileMenu && openButton) {
+      mobileMenu.hidden = true;
+      openButton.setAttribute('aria-expanded', 'false');
+      setScrollLock(false);
+    }
+
+    // ── Event listeners ────────────────────────────────────────────────────
+
+    openButton?.addEventListener('click', openMobileMenu, { signal });
+    closeButton?.addEventListener('click', closeMobileMenu, { signal });
+    mobileProjectsToggle?.addEventListener('click', toggleMobileProjects, { signal });
+
+    // Close the mobile menu whenever a nav link inside it is activated
+    mobileLinks.forEach((link) => {
+      link.addEventListener('click', closeMobileMenu, { signal });
+    });
+
+    // stopPropagation prevents the document-level click handler below from
+    // immediately closing the dropdown right after the button opens it
+    desktopProjectsToggle?.addEventListener(
+      'click',
+      (event: MouseEvent) => {
+        event.stopPropagation();
+        toggleDesktopProjects();
+      },
+      { signal }
+    );
+
+    // Click anywhere outside the Projects wrapper closes the dropdown
+    document.addEventListener(
+      'click',
+      (event: MouseEvent) => {
+        if (
+          desktopProjectsWrapper &&
+          event.target instanceof Node &&
+          !desktopProjectsWrapper.contains(event.target)
+        ) {
+          closeDesktopProjects();
+        }
+      },
+      { signal }
+    );
+
+    // Escape key closes whichever menu/dropdown is currently open
+    document.addEventListener(
+      'keydown',
+      (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          closeDesktopProjects();
+          if (mobileMenu && !mobileMenu.hidden) closeMobileMenu();
+        }
+      },
+      { signal }
+    );
+
+    // Auto-close the mobile overlay if the user resizes to a desktop viewport
+    // (prevents a stuck overlay if the window is widened while the menu is open)
+    window.addEventListener(
+      'resize',
+      () => {
+        if (window.innerWidth >= 1024) closeMobileMenu();
+      },
+      { signal }
+    );
+  };
+
+  // Run on first page load
+  initNavbar();
+  // Re-run after every Astro client-side navigation (View Transitions)
+  document.addEventListener('astro:page-load', initNavbar);
+</script>

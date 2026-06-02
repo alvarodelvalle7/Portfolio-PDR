@@ -1,0 +1,30 @@
+/* ─── Tailwind CSS ───────────────────────────────────────────────────────────
+   Imports all Tailwind utility classes (v4 uses a single @import directive
+   instead of the three @tailwind base/components/utilities directives of v3). */
+@import "tailwindcss";
+
+/* ─── Custom font: Oswald ────────────────────────────────────────────────────
+   Oswald is a variable font, meaning a single file covers all weights (300–700).
+   The src path resolves relative to this CSS file → src/assets/Oswald...ttf.
+   font-display: swap → the browser renders a system fallback font immediately
+   and replaces it with Oswald once downloaded, avoiding invisible text. */
+@font-face {
+  font-family: "Oswald";
+  src: url("../assets/Oswald-VariableFont_wght.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* ─── Smooth scrolling ───────────────────────────────────────────────────────
+   Activates CSS smooth scrolling for all anchor links (e.g., "Back to top").
+   Applied to <html> so it covers the full viewport. */
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+/* ─── Base font ──────────────────────────────────────────────────────────────
+   Sets Oswald as the global font; sans-serif is the system fallback if the
+   custom font fails to load. */
+body {
+  font-family: "Oswald", sans-serif;
+}

@@ -1,0 +1,105 @@
+---
+/**
+ * Footer.astro — Site-wide footer
+ *
+ * Sections:
+ *   • Brand blurb — short description of the portfolio's focus
+ *   • Navigation links — mirrors the navbar for quick access
+ *   • Bottom bar — copyright year (dynamic) + "Back to top" anchor
+ */
+
+/* Dynamic copyright year — computed at build time (SSG) */
+const year = new Date().getFullYear();
+
+/* Footer navigation links — only links to pages that actually exist */
+const navLinks = [
+  { name: "Home",    href: "/" },
+  { name: "About",   href: "/about" },
+  { name: "Gallery", href: "/gallery" },
+];
+---
+
+<!-- <footer> is a semantic landmark that screen readers can jump to directly -->
+<footer class="mt-12 border-t border-black/10 bg-white text-black">
+
+  <!-- ── Upper section: brand + nav ──────────────────────────────────────────
+       Two-column grid on large screens (brand left, nav right);
+       single column on smaller screens. -->
+  <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.5fr_0.8fr] lg:items-start lg:px-8">
+
+    <!-- Brand column -->
+    <div class="max-w-2xl">
+      <!-- Logo/brand name — links back to the homepage -->
+      <a
+        href="/"
+        class="inline-block text-xl font-semibold tracking-tight transition hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+      >
+        Pablo del Rincón
+      </a>
+
+      <!-- Short tagline describing the portfolio's scope -->
+      <p class="mt-4 max-w-xl text-sm leading-6 text-black/65">
+        Personal portfolio focused on creative direction, photography, and cinematic video production,
+        featuring visual projects with a clean, modern, and responsive experience.
+      </p>
+    </div>
+
+    <!-- Navigation column — right-aligned on large screens -->
+    <nav aria-label="Footer navigation" class="lg:justify-self-end">
+      <!-- Section label — not a heading, styled as an overline label -->
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-black/50">
+        Navigation
+      </p>
+
+      <!-- Two-column link grid for compact layout on wider screens -->
+      <ul class="mt-4 flex flex-col gap-3 text-sm">
+        {navLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="transition hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            >
+              {link.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+  </div>
+
+  <!-- ── Bottom bar: copyright + back-to-top ─────────────────────────────────
+       Separated by a thin border from the section above. -->
+  <div class="border-t border-black/10">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+
+      <!-- Dynamic copyright year — avoids the need to update this manually each year -->
+      <p class="text-black/60">
+        © {year} Pablo del Rincón. All rights reserved.
+      </p>
+
+      <!-- "Back to top" scrolls to id="site-top" on <body> in MainLayout.
+           Smooth scrolling is handled by scroll-behavior: smooth in global.css. -->
+      <a
+        href="#site-top"
+        class="inline-flex w-fit items-center gap-2 rounded-full border border-black/15 px-4 py-2 font-medium transition hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+      >
+        <span>Back to top</span>
+
+        <!-- Upward chevron icon — aria-hidden because the text label is sufficient -->
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="size-4"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="m18 15-6-6-6 6" />
+        </svg>
+      </a>
+
+    </div>
+  </div>
+
+</footer>

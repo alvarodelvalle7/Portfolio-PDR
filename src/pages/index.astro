@@ -1,11 +1,158 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+/**
+ * index.astro — Homepage
+ *
+ * Layout:
+ *   1. Hero section  — autoplaying, muted, looping YouTube reel (CD Acero doc)
+ *   2. Project grid  — responsive card grid using data from projects.ts
+ *
+ * The hero project (cd_acero) is filtered out of the grid to avoid duplication.
+ * All other projects are displayed as linked thumbnail cards.
+ */
+import MainLayout from "../layouts/MainLayout.astro";
+import "../styles/global.css";
+import { projects } from "../data/projects";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+/* The YouTube video ID and its matching project slug.
+   Defined as constants so both the <iframe> src and the filter stay in sync. */
+const FEATURED_SLUG     = "cd_acero";
+const FEATURED_VIDEO_ID = "neDyYedNo3M";
+
+/* Remove the featured project from the grid — it's already the hero reel above */
+const gridProjects = projects.filter((p) => p.slug !== FEATURED_SLUG);
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<MainLayout title="Home | Pablo del Rincón">
+  <!-- <main> wraps all visible page content for accessibility landmark navigation -->
+  <main class="bg-white text-black">
+
+    <!-- ── Outer container ─────────────────────────────────────────────────
+         max-w-7xl caps the layout width; px-4/sm:px-6/lg:px-8 provide
+         responsive horizontal gutters. gap-* creates vertical rhythm between sections. -->
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:gap-8 lg:px-8 lg:py-8">
+
+      <!-- ── Hero: featured reel ────────────────────────────────────────────
+           On large screens the section fills 72% of the viewport height and centres
+           the video vertically so it acts as a cinematic landing view.
+           aria-label provides a meaningful landmark label for screen readers. -->
+      <section aria-label="Featured reel" class="lg:flex lg:min-h-[72vh] lg:flex-col lg:justify-center">
+
+        <!-- overflow-hidden clips the iframe to the rounded corners -->
+        <div class="overflow-hidden rounded-lg">
+
+          <!-- aspect-video enforces a 16:9 ratio regardless of the container width -->
+          <div class="aspect-video w-full">
+            <!--
+              YouTube embed parameters explained:
+                autoplay=1    → starts playing immediately
+                mute=1        → required by browsers for autoplay to work
+                playsinline=1 → prevents iOS from forcing fullscreen on play
+                loop=1        → loops the video continuously
+                playlist=ID   → required for loop to work on a single video
+                controls=0    → hides the player controls (clean visual)
+                rel=0         → suppresses related videos at the end
+            -->
+            <iframe
+              class="h-full w-full"
+              src={`https://www.youtube.com/embed/${FEATURED_VIDEO_ID}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${FEATURED_VIDEO_ID}&controls=0&rel=0`}
+              title="Featured reel — CD Acero Documentary"
+              loading="eager"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Project grid ───────────────────────────────────────────────────
+           aria-labelledby references the visually hidden <h2> below so screen
+           readers announce this region as "Selected Work". -->
+      <section aria-labelledby="projects-heading">
+
+        <!-- sr-only visually hides the heading but keeps it for screen readers and SEO -->
+        <h2 id="projects-heading" class="sr-only">Selected Work</h2>
+
+        <!-- Responsive grid: 1 col on mobile → 2 cols on sm → 3 cols on xl -->
+        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+
+          {gridProjects.map((project, index) => (
+            <!-- Each <li> is a semantic list item wrapping the card link -->
+            <!-- data-scroll-animate: fade-in + slide-up animation on scroll -->
+            <li data-scroll-animate style={`--delay: ${index * 50}ms`} class="opacity-0 translate-y-4 transition-all duration-700">
+              <!--
+                Card link — `group` enables child elements to respond to
+                hover/focus on the parent via group-hover:* and group-focus-visible:*.
+                `relative` + `block` allow the absolutely positioned overlay
+                and title to sit on top of the image.
+              -->
+              <a
+                href={`/projects/${project.slug}`}
+                class="group relative block overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+              >
+                <!-- Aspect ratio wrapper — keeps the image at 16:9 on all screen sizes -->
+                <div class="aspect-video w-full overflow-hidden">
+                  <!--
+                    Thumbnail image:
+                      object-cover   → fills the box without distortion (may crop)
+                      scale-105      → subtle zoom on hover
+                      blur-sm        → blurs image on hover so the title reads clearly
+                  -->
+                  <img
+                    src={project.thumbnailImage}
+                    alt={project.title}
+                    loading="lazy"
+                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105 group-hover:blur-sm group-focus-visible:scale-105 group-focus-visible:blur-sm"
+                  />
+                </div>
+
+                <!-- Dark overlay that deepens on hover, increasing contrast for the title -->
+                <div class="absolute inset-0 bg-black/15 transition duration-300 group-hover:bg-black/40 group-focus-visible:bg-black/40" />
+
+                <!-- Project title — hidden at rest (opacity-0), slides up and fades in on hover -->
+                <div class="absolute inset-0 flex items-center justify-center p-6 text-center">
+                  <span class="translate-y-2 text-lg font-semibold tracking-tight text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:text-xl">
+                    {project.title}
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+    </div>
+  </main>
+</MainLayout>
+
+<script>
+  /* ── Scroll-triggered animations ─────────────────────────────────────
+     Elements with data-scroll-animate fade in + slide up when they enter
+     the viewport. IntersectionObserver re-initializes on each Astro page load. */
+  let scrollAnimationObserver: IntersectionObserver | null = null;
+
+  const initScrollAnimations = (): void => {
+    scrollAnimationObserver?.disconnect();
+    scrollAnimationObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Apply animation by removing opacity and transform classes
+            const el = entry.target as HTMLElement;
+            el.style.transition = `opacity 700ms ease-out ${el.style.getPropertyValue('--delay') || '0ms'}, transform 700ms ease-out ${el.style.getPropertyValue('--delay') || '0ms'}`;
+            el.classList.remove('opacity-0', 'translate-y-4');
+            // Unobserve after animation triggers
+            scrollAnimationObserver?.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    // Observe all elements marked for scroll animation
+    const animatedElements = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-animate]'));
+    animatedElements.forEach((el) => scrollAnimationObserver!.observe(el));
+  };
+
+  initScrollAnimations();
+  document.addEventListener('astro:page-load', initScrollAnimations);
+</script>

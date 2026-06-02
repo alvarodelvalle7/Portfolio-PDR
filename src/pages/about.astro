@@ -1,0 +1,555 @@
+---
+/**
+ * about.astro — About page
+ *
+ * Sections:
+ *   1. Bio + portrait   — name, title, two paragraphs, social links, portrait photo
+ *   2. Roles            — three role cards (Creative Director, Video, Photography)
+ *   3. Tools & Workflow — five-slide carousel of software tools
+ *   4. Languages        — proficiency shown as segmented dot bars
+ *
+ * Mobile layout note:
+ *   The portrait appears ABOVE the bio text on mobile (order-1/order-2).
+ *   On desktop (lg+) the natural grid order is restored: bio left, portrait right.
+ */
+import MainLayout from "../layouts/MainLayout.astro";
+import "../styles/global.css";
+
+/* ── Page data ───────────────────────────────────────────────────────────── */
+
+const bioParagraphs = [
+  "I'm an audiovisual storyteller with a deep passion for capturing emotions and telling visual stories that move people. Whether it's through video, photography, or music, I love creating content that feels authentic and engaging.",
+  "My background spans sports, music, and short-form content, but at the core, I'm driven by creativity, culture, and connection. I'm always looking for new ways to grow, collaborate, and take my craft to the next level, approaching every project with energy, purpose, and a commitment to making something truly memorable.",
+];
+
+/* role.key selects the matching SVG icon in the template */
+const roles = [
+  {
+    key: "director",
+    title: "Creative Director",
+    description: "I lead bold visual storytelling across sports, music, and brands, driving ideas from concept to execution.",
+  },
+  {
+    key: "video",
+    title: "Video Producer & Colorist",
+    description: "I produce and style videos end-to-end, using cinematic color to craft polished and dynamic visuals.",
+  },
+  {
+    key: "photo",
+    title: "Photographer & Photo Editor",
+    description: "I capture and refine striking, authentic images, bringing energy and mood to portraits, lifestyle, and sports.",
+  },
+];
+
+/* Each slide shows a software tool: icon, title, description and a photo */
+const skillSlides = [
+  {
+    brand: "Adobe Premiere Pro",
+    icon: "/icons/premiere.png",
+    title: "Video Editing",
+    description: "Professional software for editing videos with powerful and flexible tools.",
+    image: "/about_img/silva.png",
+    alt: "Editing and production setup for video work",
+  },
+  {
+    brand: "DaVinci Resolve",
+    icon: "/icons/davinci.png",
+    title: "Video Editing & Color Grading",
+    description: "Advanced application for video editing and professional cinematic color correction.",
+    image: "/about_img/perfil.png",
+    alt: "Professional color grading and editing workflow",
+  },
+  {
+    brand: "Adobe Lightroom",
+    icon: "/icons/lightroom.png",
+    title: "Photo Editing & Color",
+    description: "Intuitive software for editing photos and adjusting color quickly and easily.",
+    image: "/about_img/homepagebanner.jpg",
+    alt: "Photo color grading and retouching process",
+  },
+  {
+    brand: "Adobe Photoshop",
+    icon: "/icons/photoshop.png",
+    title: "Image Editing",
+    description: "Versatile tool for editing images and creating high-quality visual compositions.",
+    image: "/about_img/perfil2.jpg",
+    alt: "Creative image editing and compositing work",
+  },
+  {
+    brand: "Adobe After Effects",
+    icon: "/icons/effects.png",
+    title: "Motion Graphics",
+    description: "Software for animating graphics, visual effects, and dynamic video compositions.",
+    image: "/about_img/thepablos.jpg",
+    alt: "Motion graphics and creative post-production workflow",
+  },
+];
+
+/* level: 0–100. Rendered as 10 dot segments (each dot = 10%). */
+const languages = [
+  { name: "Spanish", level: 100 },
+  { name: "English", level: 90 },
+  { name: "Catalan", level: 85 },
+  { name: "Italian", level: 65 },
+];
+---
+
+<MainLayout
+  title="About | Pablo del Rincón"
+  description="Pablo del Rincón — filmmaker, creative director, photographer. Based in Spain."
+>
+  <main class="bg-white text-black">
+
+    <!-- ── Section 1: Bio + portrait ─────────────────────────────────────────
+         Two-column grid on lg+: bio (wider) left, portrait right.
+         On mobile (single column): portrait appears FIRST via order-1/order-2
+         so the image greets the user before the text block.
+         data-scroll-animate: fade-in + slide-up on scroll -->
+    <section data-scroll-animate class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28 opacity-0 translate-y-4 transition-all duration-700">
+      <div class="grid items-start gap-10 lg:grid-cols-[1.05fr_0.85fr] lg:gap-12">
+
+        <!-- ── Bio column — 2nd on mobile, left on desktop ───────────────── -->
+        <div class="order-2 max-w-2xl lg:order-1">
+
+          <!-- Subtitle above the main heading -->
+          <p class="text-xl font-semibold text-black/75 sm:text-2xl">
+            Pablo del Rincón
+          </p>
+
+          <!-- Main page heading — scales from 4xl (mobile) to 6xl (desktop) -->
+          <h1 class="mt-3 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+            Filmmaker & Creative Director
+          </h1>
+
+          <!-- Decorative divider between heading and bio paragraphs -->
+          <div class="mt-6 h-px w-full max-w-md bg-black/35" />
+
+          <!-- Bio paragraphs — muted and generous line-height for readability -->
+          <div class="mt-6 space-y-5 text-sm leading-7 text-black/65 sm:text-base">
+            {bioParagraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+
+          <!-- ── Social links ────────────────────────────────────────────── -->
+          <!-- Circular icon buttons — target="_blank" + rel="noreferrer" for safety -->
+          <div class="mt-8 flex items-center gap-3">
+
+            <!-- LinkedIn -->
+            <a
+              href="https://www.linkedin.com/in/pablo-d-8595441a0"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit LinkedIn profile"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-[#0A66C2] transition hover:-translate-y-0.5 hover:border-black/20 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256" class="size-5">
+                <path d="M0 0h256v256H0z" fill="none" />
+                <g fill="none">
+                  <rect width="256" height="256" fill="#0a66c2" rx="60" />
+                  <path fill="#fff" d="M184.715 217.685h29.27a4 4 0 0 0 4-3.999l.015-61.842c0-32.323-6.965-57.168-44.738-57.168c-14.359-.534-27.9 6.868-35.207 19.228a.32.32 0 0 1-.595-.161V101.66a4 4 0 0 0-4-4h-27.777a4 4 0 0 0-4 4v112.02a4 4 0 0 0 4 4h29.268a4 4 0 0 0 4-4v-55.373c0-15.657 2.97-30.82 22.381-30.82c19.135 0 19.383 17.916 19.383 31.834v54.364a4 4 0 0 0 4 4M38 59.628c0 11.864 9.767 21.626 21.632 21.626c11.862-.001 21.623-9.769 21.623-21.631C81.253 47.761 71.491 38 59.628 38C47.762 38 38 47.763 38 59.627m6.959 158.058h29.307a4 4 0 0 0 4-4V101.66a4 4 0 0 0-4-4H44.959a4 4 0 0 0-4 4v112.025a4 4 0 0 0 4 4" />
+                </g>
+              </svg>
+            </a>
+
+            <!-- Instagram -->
+            <a
+              href="https://www.instagram.com/pablodelrincn/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit Instagram profile"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-[#E1306C] transition hover:-translate-y-0.5 hover:border-black/20 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="size-5">
+                <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5Zm8.95 1.35a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8Z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- ── Portrait column — 1st on mobile (full width), right on desktop ─
+             No max-w on mobile so the photo fills the content column and reads
+             like a cinematic hero image. On desktop it is capped via the grid. -->
+        <div class="order-1 w-full lg:order-2 lg:max-w-md lg:justify-self-end">
+          <div class="overflow-hidden rounded-2xl border border-black/8 bg-neutral-100 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+            <!-- 4:3 on mobile (landscape, shows more of the environment) →
+                 4:5 on sm+ (portrait orientation for a taller, editorial feel) -->
+            <img
+              src="about_img/perfil-pablo.jpg"
+              alt="Portrait of Pablo del Rincón sitting in a studio space"
+              loading="eager"
+              class="aspect-4/3 w-full object-cover sm:aspect-4/5"
+            />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Section 2: Roles ───────────────────────────────────────────────────
+         Vertical accent bar replaces the old horizontal underline for a more
+         distinctive and typographically interesting section marker.
+         data-scroll-animate: fade-in + slide-up on scroll -->
+    <section data-scroll-animate class="mx-auto max-w-7xl border-t border-black/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28 opacity-0 translate-y-4 transition-all duration-700">
+
+      <!-- Section heading — vertical left accent bar instead of horizontal rule -->
+      <div class="flex items-center gap-4">
+        <!-- Pill bar vertically centred with the heading text -->
+        <div class="h-8 w-0.75 shrink-0 rounded-full bg-black sm:h-10" aria-hidden="true" />
+        <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Roles</h2>
+      </div>
+
+      <!-- Card grid: 1 col → 2 cols (md) → 3 cols (xl) -->
+      <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {roles.map((role) => (
+          <!-- <article> for self-contained, independently meaningful content blocks -->
+          <article class="group relative overflow-hidden rounded-lg border border-black/10 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-black/20 hover:shadow-[0_18px_45px_rgba(0,0,0,0.06)] sm:p-7">
+
+            <!-- Icon container — darkens on card hover -->
+            <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100 text-[#404054] transition group-hover:bg-neutral-200">
+
+              <!-- Conditional SVG icon, one per role.key value -->
+              {role.key === "director" && (
+                <!-- Clapperboard-style icon for Creative Director -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" class="size-12">
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5">
+                    <path stroke-linecap="round" d="M19 12L5 21M5 3v9m14-9v9M5 12l14 9M4 12h16" />
+                    <path d="M5 4h14M5 7h14" />
+                  </g>
+                </svg>
+              )}
+
+              {role.key === "video" && (
+                <!-- Film-strip icon for Video Producer -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 48 48" class="size-12">
+                  <path d="M0 0h48v48H0z" fill="none" />
+                  <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4">
+                    <path d="M4 10a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2v28a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+                    <path stroke-linecap="round" d="M36 8v32M12 8v32m26-22h6m-6 12h6M4 18h6m-6-2v4M9 8h6M9 40h6M33 8h6m-6 32h6M4 30h6m-6-2v4m40-4v4m0-16v4" />
+                    <path d="m21 19l8 5l-8 5z" />
+                  </g>
+                </svg>
+              )}
+
+              {role.key === "photo" && (
+                <!-- Camera icon for Photographer -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" class="size-12">
+                  <path d="M0 0h24v24H0z" fill="none" />
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="13" r="3" />
+                    <path stroke-linecap="round" d="M2 13.364c0-3.065 0-4.597.749-5.697a4.4 4.4 0 0 1 1.226-1.204c.72-.473 1.622-.642 3.003-.702c.659 0 1.226-.49 1.355-1.125A2.064 2.064 0 0 1 10.366 3h3.268c.988 0 1.839.685 2.033 1.636c.129.635.696 1.125 1.355 1.125c1.38.06 2.282.23 3.003.702c.485.318.902.727 1.226 1.204c.749 1.1.749 2.632.749 5.697s0 4.596-.749 5.697a4.4 4.4 0 0 1-1.226 1.204C18.904 21 17.343 21 14.222 21H9.778c-3.121 0-4.682 0-5.803-.735A4.4 4.4 0 0 1 2.75 19.06A3.4 3.4 0 0 1 2.277 18M19 10h-1" />
+                  </g>
+                </svg>
+              )}
+            </div>
+
+            <!-- Role title — max-w-[14ch] prevents awkward wrapping on narrow cards -->
+            <h3 class="max-w-[14ch] text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]">
+              {role.title}
+            </h3>
+
+            <!-- Role description — muted text, max-w for comfortable line length -->
+            <p class="mt-4 max-w-[32ch] text-sm leading-7 text-black/60 sm:text-base">
+              {role.description}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ── Section 3: Tools & Workflow + Languages ────────────────────────────
+         Both sub-sections share this container so they feel visually connected.
+         data-scroll-animate: fade-in + slide-up on scroll -->
+    <section data-scroll-animate class="mx-auto max-w-7xl border-t border-black/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28 opacity-0 translate-y-4 transition-all duration-700">
+
+      <!-- Section heading — same vertical accent bar pattern as Roles above -->
+      <div class="flex items-center gap-4">
+        <div class="h-8 w-0.75 shrink-0 rounded-full bg-black sm:h-10" aria-hidden="true" />
+        <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Tools & Workflow</h2>
+      </div>
+
+      <!-- ── Skills carousel ──────────────────────────────────────────────────
+           data-skills-carousel is the widget root selected by the JS below.
+           overflow-hidden + translateX animation simulates a slide carousel. -->
+      <div data-skills-carousel class="mt-8 outline-none">
+
+        <!-- Clip container — hides all slides except the one currently translated into view -->
+        <div class="overflow-hidden">
+          <!-- Slide track — translated horizontally by the carousel JS.
+               will-change-transform hints the browser to use GPU compositing. -->
+          <div
+            data-slides
+            class="flex will-change-transform transition-transform duration-700 ease-out motion-reduce:transition-none"
+          >
+            {skillSlides.map((skill, index) => (
+              <!-- Each slide is full-width and shrink-0 so it never collapses -->
+              <article
+                id={`skill-slide-${index}`}
+                data-slide
+                aria-hidden={index === 0 ? "false" : "true"}
+                class="w-full shrink-0"
+              >
+                <!-- Two-column grid on lg+: text left, image right -->
+                <div class="grid items-start gap-6 sm:gap-8 lg:grid-cols-[0.9fr_1fr] lg:items-center lg:gap-8">
+
+                  <!-- Text column -->
+                  <div class="max-w-none lg:max-w-md">
+                    <!-- Tool brand row: icon + name -->
+                    <div class="flex items-center gap-3 text-black/80">
+                      <!-- Software icon — aria-hidden because the brand name follows immediately -->
+                      <div class="flex h-11 w-11 items-center justify-center bg-white">
+                        <img src={skill.icon} alt="" aria-hidden="true" class="h-8 w-8 object-contain" />
+                      </div>
+                      <span class="text-xl font-medium">{skill.brand}</span>
+                    </div>
+
+                    <!-- Skill category — large display heading -->
+                    <h3 class="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+                      {skill.title}
+                    </h3>
+
+                    <!-- Short tool description -->
+                    <p class="mt-4 max-w-sm text-sm leading-7 text-black/65 sm:text-base">
+                      {skill.description}
+                    </p>
+                  </div>
+
+                  <!-- Image column — related photo showing the tool in context -->
+                  <div class="w-full lg:ml-auto lg:max-w-lg">
+                    <div class="overflow-hidden rounded-lg border border-black/10 bg-neutral-50">
+                      <!-- 16:10 on mobile for a wider feel; 4:3 on sm+ for height -->
+                      <div class="aspect-16/10 w-full sm:aspect-4/3">
+                        <!-- Slide 0 loads eagerly (above the fold); rest are lazy -->
+                        <img
+                          src={skill.image}
+                          alt={skill.alt}
+                          loading={index === 0 ? "eager" : "lazy"}
+                          class="block h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <!-- ── Dot navigation (ARIA tablist pattern) ─────────────────────────
+             role="tablist" on the container + role="tab" on each button allows
+             screen readers and keyboard users to navigate with arrow keys. -->
+        <div class="mt-6 flex items-center justify-center gap-3" role="tablist" aria-label="Skills carousel navigation">
+          {skillSlides.map((skill, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`skill-dot-${index}`}
+              aria-controls={`skill-slide-${index}`}
+              aria-selected={index === 0 ? "true" : "false"}
+              tabindex={index === 0 ? 0 : -1}
+              data-slide-dot
+              data-index={index}
+              class:list={[
+                /* Base: small circle */
+                "h-3 w-3 rounded-full border border-black/15 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black",
+                /* Active: filled black, slightly scaled up */
+                index === 0 ? "scale-110 bg-black" : "bg-black/15 hover:bg-black/30",
+              ]}
+            >
+              <span class="sr-only">Show {skill.title}</span>
+            </button>
+          ))}
+        </div>
+
+        <!-- ── Languages sub-section ──────────────────────────────────────── -->
+        <div class="mt-20 border-t border-black/10 pt-16">
+
+          <!-- Sub-section heading — smaller accent bar proportional to h3 -->
+          <div class="flex items-center gap-3">
+            <div class="h-7 w-0.75 shrink-0 rounded-full bg-black sm:h-9" aria-hidden="true" />
+            <h3 class="text-3xl font-semibold tracking-tight sm:text-4xl">Languages</h3>
+          </div>
+
+          <!-- ── Language progress bars ────────────────────────────────────────
+               Stacked layout: name (left) and percentage (right) sit above
+               each bar. IntersectionObserver animates the fill from 0 → level
+               the first time the section scrolls into view. -->
+          <div class="mt-8 space-y-5">
+            {languages.map((language) => (
+              <div>
+                <!-- Label row — name left, percentage right -->
+                <div class="mb-2 flex items-baseline justify-between">
+                  <span class="text-base font-semibold">{language.name}</span>
+                  <span class="text-sm font-medium tabular-nums text-black/45">{language.level}%</span>
+                </div>
+
+                <!-- Bar track — muted background pill -->
+                <div class="h-2 w-full overflow-hidden rounded-full bg-black/8">
+                  <!-- Fill — starts at 0%, JS sets it to data-level% on scroll -->
+                  <div
+                    class="h-full rounded-full bg-black transition-[width] duration-700 ease-out"
+                    style="width: 0%"
+                    data-language-bar
+                    data-level={language.level}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+</MainLayout>
+
+<script>
+  /**
+   * Skills carousel
+   *
+   * AbortController pattern — tears down old listeners before re-registering
+   * them. Required because Astro's ClientRouter reuses the DOM across navigations,
+   * which would cause duplicate handlers without cleanup.
+   */
+  let skillsCarouselController: AbortController | null = null;
+
+  const initSkillsCarousel = (): void => {
+    skillsCarouselController?.abort();
+    skillsCarouselController = new AbortController();
+    const { signal } = skillsCarouselController;
+
+    // Scope queries to the carousel widget element
+    const carousel = document.querySelector<HTMLElement>("[data-skills-carousel]");
+    if (!carousel) return;
+
+    const track  = carousel.querySelector<HTMLElement>("[data-slides]");
+    const slides = Array.from(carousel.querySelectorAll<HTMLElement>("[data-slide]"));
+    const dots   = Array.from(carousel.querySelectorAll<HTMLButtonElement>("[data-slide-dot]"));
+
+    if (!track || !slides.length || !dots.length) return;
+
+    // Disable the slide transition for users who prefer reduced motion
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      track.style.transition = "none";
+    }
+
+    let activeIndex = 0;
+
+    /**
+     * updateCarousel — moves the slide track and syncs dot ARIA state.
+     * @param nextIndex — target slide (0-based)
+     */
+    const updateCarousel = (nextIndex: number): void => {
+      activeIndex = nextIndex;
+
+      // Translate the track left by (index × 100%) to reveal the target slide
+      track.style.transform = `translateX(-${activeIndex * 100}%)`;
+
+      // Only the active slide is "visible" to assistive technology
+      slides.forEach((slide, i) => {
+        slide.setAttribute("aria-hidden", i === activeIndex ? "false" : "true");
+      });
+
+      // Update dot visual state and ARIA attributes
+      dots.forEach((dot, i) => {
+        const isActive = i === activeIndex;
+        dot.setAttribute("aria-selected", String(isActive));
+        // Only the active dot is in the tab order; others are reached via arrow keys
+        dot.setAttribute("tabindex", isActive ? "0" : "-1");
+        dot.classList.toggle("bg-black",    isActive);
+        dot.classList.toggle("scale-110",   isActive);
+        dot.classList.toggle("bg-black/15", !isActive);
+      });
+    };
+
+    dots.forEach((dot, index) => {
+      // Click: jump directly to the corresponding slide
+      dot.addEventListener("click", () => updateCarousel(index), { signal });
+
+      // Arrow keys: ARIA tablist pattern — ←/↑ goes back, →/↓ goes forward
+      dot.addEventListener(
+        "keydown",
+        (event: KeyboardEvent) => {
+          let nextIndex = activeIndex;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (activeIndex + 1) % dots.length;
+          if (event.key === "ArrowLeft"  || event.key === "ArrowUp")   nextIndex = (activeIndex - 1 + dots.length) % dots.length;
+
+          if (nextIndex !== activeIndex) {
+            event.preventDefault(); // block page scroll on arrow key press
+            updateCarousel(nextIndex);
+            dots[nextIndex]?.focus();
+          }
+        },
+        { signal }
+      );
+    });
+
+    updateCarousel(0);
+  };
+
+  // ── Language bars (scroll-triggered fill animation) ─────────────────────
+  // Module-level reference so the observer can be disconnected before each
+  // re-init, preventing duplicate observers across Astro page navigations.
+  let languageBarsObserver: IntersectionObserver | null = null;
+
+  const initLanguageBars = (): void => {
+    languageBarsObserver?.disconnect();
+
+    const bars = Array.from(document.querySelectorAll<HTMLElement>("[data-language-bar]"));
+    if (!bars.length) return;
+
+    languageBarsObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const bar = entry.target as HTMLElement;
+            // CSS transition-[width] handles the visual animation
+            bar.style.width = `${bar.dataset.level ?? 0}%`;
+            // Unobserve after first trigger — animate once per page visit
+            languageBarsObserver?.unobserve(bar);
+          }
+        });
+      },
+      { threshold: 0.2 } // fire when 20% of the bar is visible
+    );
+
+    bars.forEach((bar) => languageBarsObserver!.observe(bar));
+  };
+
+  // ── Scroll-triggered animations ─────────────────────────────────────────
+  let scrollAnimationObserver: IntersectionObserver | null = null;
+
+  const initScrollAnimations = (): void => {
+    scrollAnimationObserver?.disconnect();
+    scrollAnimationObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Remove opacity and transform classes to trigger animation
+            const el = entry.target as HTMLElement;
+            el.style.transition = `opacity 700ms ease-out ${el.style.getPropertyValue('--delay') || '0ms'}, transform 700ms ease-out ${el.style.getPropertyValue('--delay') || '0ms'}`;
+            el.classList.remove('opacity-0', 'translate-y-4');
+            scrollAnimationObserver?.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    const animatedElements = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-animate]'));
+    animatedElements.forEach((el) => scrollAnimationObserver!.observe(el));
+  };
+
+  // Bootstrap on first load, then re-run after every Astro page transition
+  initSkillsCarousel();
+  initLanguageBars();
+  initScrollAnimations();
+  document.addEventListener("astro:page-load", () => {
+    initSkillsCarousel();
+    initLanguageBars();
+    initScrollAnimations();
+  });
+</script>

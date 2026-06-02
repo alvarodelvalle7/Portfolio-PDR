@@ -1,0 +1,96 @@
+---
+/**
+ * MainLayout.astro — Global HTML shell
+ *
+ * Every page wraps itself in this layout.
+ * Responsibilities:
+ *   • Complete HTML document structure (<html>, <head>, <body>)
+ *   • SEO meta tags (title, description, Open Graph, Twitter Card)
+ *   • Favicon link
+ *   • Astro ClientRouter for client-side navigation (View Transitions)
+ *   • Navbar and Footer included automatically on every page
+ *   • <slot /> renders the page-specific content between header and footer
+ */
+import { ClientRouter } from "astro:transitions";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+
+/* ── Props interface ─────────────────────────────────────────────────────────
+   Every page that uses this layout must pass `title`.
+   `description` and `ogImage` are optional — sane defaults are provided. */
+interface Props {
+  /** Browser tab title and og:title */
+  title: string;
+  /** Meta description and og:description (defaults to a generic portfolio blurb) */
+  description?: string;
+  /** Absolute URL of the og:image / twitter:image (skipped if not provided) */
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = "Pablo del Rincón — Filmmaker & Creative Director. Audiovisual storytelling across sports, music, and brands.",
+  ogImage,
+} = Astro.props;
+---
+
+<!-- lang="en" improves screen-reader pronunciation and search indexing -->
+<html lang="en">
+  <head>
+    <!-- Character encoding — must be first in <head> -->
+    <meta charset="utf-8" />
+
+    <!-- Responsive viewport: width=device-width prevents the mobile browser
+         from scaling the layout; initial-scale=1 sets the starting zoom level -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Injected by Astro at build time (e.g. "Astro v6.3.6") — used by analytics -->
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Restricts the Referer header when following external links,
+         protecting user privacy while still passing the origin to same-site requests -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Browser address bar / PWA chrome colour on mobile (white matches the site bg) -->
+    <meta name="theme-color" content="#ffffff" />
+
+    <!-- ── Primary SEO ──────────────────────────────────────────────────── -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- ── Open Graph (Facebook, LinkedIn, WhatsApp previews) ───────────── -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:title"       content={title} />
+    <meta property="og:description" content={description} />
+    <!-- og:image is only emitted when explicitly provided by a page -->
+    {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <!-- ── Twitter / X Card ─────────────────────────────────────────────── -->
+    <!-- summary_large_image = wide banner card (requires an image ≥ 300×157 px) -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <!-- Favicon — served from /public/logo.jpeg -->
+    <link rel="icon" type="image/jpeg" href="/logo.jpeg" />
+
+    <!-- Astro ClientRouter enables client-side navigation with animated page
+         transitions. Without it every link triggers a full page reload. -->
+    <ClientRouter />
+  </head>
+
+  <!-- id="site-top" is the anchor target for the "Back to top" link in the Footer -->
+  <body id="site-top">
+    <!-- Global navigation bar (desktop dropdown + mobile overlay) -->
+    <Navbar />
+
+    <!-- Main page content injected here by each individual page -->
+    <div>
+      <slot />
+    </div>
+
+    <!-- Global site footer (navigation links + copyright + back-to-top) -->
+    <Footer />
+  </body>
+</html>
