@@ -279,7 +279,7 @@ const navLinks = [
           })}
 
           <!-- ── Projects accordion (mobile) ──────────────────────────────── -->
-          <li class="rounded-3xl border border-black/10 px-5 py-4">
+          <li class="overflow-hidden rounded-3xl border border-black/10">
 
             <!-- Toggle button — opens/closes the project list panel below -->
             <button
@@ -287,7 +287,7 @@ const navLinks = [
               data-mobile-projects-toggle
               aria-expanded={isProjectRoute ? 'true' : 'false'}
               aria-controls="mobile-projects-panel"
-              class="flex w-full cursor-pointer items-center justify-between rounded-2xl text-left text-lg font-medium transition hover:bg-black/5 active:bg-black/5"
+              class="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left text-lg font-medium transition hover:bg-black/5 active:bg-black/5"
             >
               <!-- Bold label when on a project page (accordion is pre-opened) -->
               <span class={isProjectRoute ? 'font-semibold' : ''}>Projects</span>
@@ -302,7 +302,7 @@ const navLinks = [
               id="mobile-projects-panel"
               data-mobile-projects-panel
               hidden={!isProjectRoute}
-              class="mt-4 border-t border-black/10 pt-4"
+              class="border-t border-black/10 px-5 pb-4 pt-4"
             >
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-black/50">
                 Select a Project
@@ -317,7 +317,7 @@ const navLinks = [
                       data-menu-link
                       aria-current={pathname === `/projects/${project.slug}` ? 'page' : undefined}
                       class:list={[
-                        'block rounded-2xl border px-4 py-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
+                        'block truncate rounded-2xl border px-4 py-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black',
                         pathname === `/projects/${project.slug}`
                           ? 'border-black bg-black text-white'
                           : 'border-black/10 hover:border-black hover:bg-black/5',
